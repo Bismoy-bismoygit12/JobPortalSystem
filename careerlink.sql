@@ -121,6 +121,8 @@ CREATE TABLE SavedJobs (
     saved_at DATETIME DEFAULT GETDATE()
 );
 SELECT * FROM Students;
+SELECT * FROM Education;
+SELECT * FROM Companies;
 SELECT * FROM Jobs;
 INSERT INTO Companies (company_name, industry, location, email, phone)
 VALUES
@@ -166,3 +168,6 @@ VALUES
 (8, 'Mobile App Developer', 'Develop Android/iOS apps', 3.00, 'Java, Kotlin, Swift', '60,000 BDT', 'Dhaka'),
 (9, 'DevOps Engineer', 'Manage CI/CD pipelines', 3.20, 'Docker, Kubernetes', '65,000 BDT', 'Dhaka'),
 (10, 'Cloud Engineer', 'Cloud infrastructure management', 3.00, 'AWS, Azure, Cloud', '65,000 BDT', 'Dhaka');
+INSERT INTO Students (name, email, password, department, phone, address)
+VALUES ('Akhi', 'akhi@gmail.com', 'password123', 'CSE', '0123456789', 'Dhaka');
+

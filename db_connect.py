@@ -1,22 +1,7 @@
-#import pyodbc
-#import re
-#from fpdf import FPDF
-
-# ============================
-# DATABASE CONNECTION
-# ============================
-#conn = pyodbc.connect(
-#    'DRIVER={ODBC Driver 17 for SQL Server};'
- #   'SERVER=localhost\\SQLEXPRESS;'
-  #  'DATABASE=CareerLink;'
-   # 'Trusted_Connection=yes;'
-#)
-#cursor = conn.cursor()
-
 
 import pyodbc
-import re
-from fpdf import FPDF
+import re #regular expressions
+from fpdf import FPDF # for pdf Files
 
 # =========================
 # DATABASE CONNECTION
@@ -292,3 +277,72 @@ def generate_cv(student_id):
     pdf.output(pdf_file)
     conn.close()
     return {"message": "CV Created", "file": pdf_file}
+def get_education(student_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT degree, institute, passing_year, result
+        FROM Education
+        WHERE student_id=?
+    """, (student_id,))
+    rows = cursor.fetchall()
+    conn.close()
+
+    return [
+        {
+            "degree": r[0],
+            "institute": r[1],
+            "passing_year": r[2],
+            "result": r[3]
+        } for r in rows
+    ]
+def get_experience(student_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT company, position, duration, description
+        FROM Experience
+        WHERE student_id=?
+    """, (student_id,))
+    rows = cursor.fetchall()
+    conn.close()
+
+    return [
+        {
+            "company": r[0],
+            "position": r[1],
+            "duration": r[2],
+            "description": r[3]
+        } for r in rows
+    ]
+def get_skills(student_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT s.skill_name
+        FROM Skills s
+        JOIN StudentSkills ss ON s.skill_id = ss.skill_id
+        WHERE ss.student_id=?
+    """, (student_id,))
+    rows = cursor.fetchall()
+    conn.close()
+
+    return [r[0] for r in rows]
+def get_certifications(student_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT certificate_name, issuing_org, issue_year
+        FROM Certifications
+        WHERE student_id=?
+    """, (student_id,))
+    rows = cursor.fetchall()
+    conn.close()
+
+    return [
+        {
+            "certificate_name": r[0],
+            "issuing_org": r[1],
+            "issue_year": r[2]
+        } for r in rows
+    ]

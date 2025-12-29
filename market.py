@@ -1,12 +1,13 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify#Converts Python dictionaries to JSON so frontend can read it.
 import db_connect as db
+from flask_cors import CORS
 
 app = Flask(__name__)
-
+CORS(app)
 # =========================
 # HOME
 # =========================
-@app.route("/")
+@app.route("/")#check if your backend is running.
 def home():
     return "CareerLink Backend is running!"
 #test database connection
@@ -16,7 +17,7 @@ def test_db():
     try:
         conn = db.get_connection()
         cursor = conn.cursor()
-        cursor.execute("SELECT TOP 1 * FROM Students")
+        cursor.execute("SELECT TOP 1 * FROM Students")#sample query to the Students table.
         row = cursor.fetchone()
         conn.close()
         if row:
@@ -55,6 +56,33 @@ def login():
         return jsonify({"message": "Login successful", **user})
     else:
         return jsonify({"message": "Invalid email or password"}), 401
+# =========================
+# COMPANY LOGIN
+# =========================
+@app.route("/company-login", methods=["POST"])
+def company_login():
+    data = request.json
+    email = data.get("email")
+    phone = data.get("phone")
+
+    if not email or not phone:
+        return jsonify({"message": "Email and phone are required"}), 400
+
+    conn = db.get_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT company_id, company_name
+        FROM Companies
+        WHERE email=? AND phone=?
+    """, (email, phone))
+
+    company = cursor.fetchone()
+    conn.close()
+
+    if company:
+        return jsonify({"company_id": company[0], "company_name": company[1]})
+    else:
+        return jsonify({"message": "Invalid email or phone"}), 401
 
 # =========================
 # UPDATE CGPA
@@ -115,6 +143,23 @@ def add_education():
     data = request.json
     result = db.add_education(data["student_id"], data["degree"], data["institute"], data["passing_year"], data["result"])
     return jsonify(result)
+@app.route("/student/<int:student_id>", methods=["GET"])
+def get_student(student_id):
+    conn = db.get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT name, email, password, department, phone, address FROM Students WHERE student_id=?", (student_id,))
+    row = cursor.fetchone()
+    conn.close()
+    if row:
+        return jsonify({
+            "name": row[0],
+            "email": row[1],
+            "password": row[2],
+            "department": row[3],
+            "phone": row[4],
+            "address": row[5]
+        })
+    return jsonify({"error": "Student not found"}), 404
 
 # =========================
 # ADD EXPERIENCE
@@ -180,6 +225,27 @@ def add_notification():
 def generate_cv(student_id):
     result = db.generate_cv(student_id)
     return jsonify(result)
+
+@app.route("/education/<int:student_id>")
+def education(student_id):
+    return jsonify(db.get_education(student_id))
+
+
+@app.route("/experience/<int:student_id>")
+def experience(student_id):
+    return jsonify(db.get_experience(student_id))
+
+
+@app.route("/skills/<int:student_id>")
+def skills(student_id):
+    return jsonify(db.get_skills(student_id))
+
+
+@app.route("/certifications/<int:student_id>")
+def certifications(student_id):
+    return jsonify(db.get_certifications(student_id))
+
+
 
 # =========================
 # RUN SERVER
